@@ -21,7 +21,7 @@ def run_nbconvert():
 
 # adds metadata to the exported html
 def run_inject_metadata():
-    cmd = [sys.executable, "inject_metadata.py"]
+    cmd = [sys.executable, "inject_case_study_metadata.py"]
     print("Injecting metadata...")
     result = subprocess.run(cmd, check=True)
     print("Metadata injection completed.")
