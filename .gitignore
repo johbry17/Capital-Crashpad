@@ -4,6 +4,7 @@ raw_data/
 data/cleaned_data/price_anomaly_report.csv
 
 .vscode/
+.vscode/settings.json
 
 
 # Byte-compiled / optimized / DLL files
