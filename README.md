@@ -18,6 +18,7 @@
 - [Data & Methodology](#data--methodology)
 - [Interpretation & Limitations](#interpretation--limitations)
 - [Dashboard & Case Study](#dashboard--case-study)
+- [Repository Structure](#repository-structure)
 - [Technical Implementation](#technical-implementation)
 - [Gallery](#gallery)
 - [References](#references)
@@ -80,7 +81,7 @@ All findings are based on Inside Airbnb quarterly scrape data and reflect observ
 
 ## Data & Methodology
 
-**Primary dataset:** Inside Airbnb quarterly scrape data for Washington, D.C. The pipeline covers eleven quarterly snapshots (Q2 2023 through Q2 2026), providing longitudinal coverage before, during, and after the Q2 2024 contraction.
+**Primary dataset:** Inside Airbnb quarterly scrape data for Washington, D.C. The pipeline maintains a growing quarterly dataset of Inside Airbnb snapshots, spanning the period before and after the Q2 2024 contraction.
 
 **License classification:** Each listing's license field is grouped into three categories:
 - **Licensed** — listings holding a D.C.-issued hosted or unhosted short-term rental license
@@ -93,7 +94,7 @@ All findings are based on Inside Airbnb quarterly scrape data and reflect observ
 
 **Listing persistence:** A listing is defined as persistent if it appears in at least four quarterly snapshots (approximately one year). Absence from a snapshot does not confirm permanent removal.
 
-**Price anomaly filtering:** Listings with extreme nightly prices (≥$6,500) in the most recent quarter are reviewed and removed to prevent distortion of summary metrics.
+**Price anomaly handling:** Extreme nightly prices in the most recent quarter are flagged for review and excluded from dashboard exports unless explicitly corrected. The underlying database retains original source prices.
 
 **Neighborhood population data:** 2020 Census Reporter data provides population and housing unit counts for per-1,000-resident density metrics.
 
@@ -131,32 +132,99 @@ A structured narrative frozen at Q3 2025 for archival consistency:
 - Revenue concentration (Lorenz curve), before and after
 - Neighborhood-level impact with policy context
 
+## Repository Structure:
+
+```text
+capital-crashpad/
+├── README.md
+├── LICENSE.md
+├── LICENSE-CODE.md
+├── config.py
+├── resources/
+│   └── images/
+│
+├── archive/            # Legacy applications and exploratory work
+│
+├── data/
+│   ├── raw_data/
+│   │   └── YYYY_mon/
+│   ├── cleaned_data/
+│   └── 2020_census_reporter/
+│
+├── docs/               # Published interactive dashboard
+├── notebooks/          # Case study and exploratory analysis
+│
+├── sql/
+│   ├── schema_capital_crashpad.sql
+│   └── views_capital_crashpad.sql
+└── src/
+    ├── extract_quarterly_files.py
+    ├── build_database.py
+    ├── export_dashboard.py
+    ├── price_anomalies.py
+    ├── anomaly_log.py
+    ├── run_pipeline.py
+    └── README.md
+```
+
 ## Technical Implementation
 
-**Pipeline:**
+The project separates source data, database construction, analytical views, and dashboard exports.
 
-1. Inside Airbnb quarterly `.csv` files are organized into dated subdirectories under `resources/data/raw_data/`.
-2. `notebooks/etl_2026.ipynb` loads, cleans, and normalizes the data into a PostgreSQL database (`capital-crashpad`).
-3. The ETL computes derived fields (license category, likely commercial flag, hover descriptions), applies price anomaly filtering, and populates four tables and five SQL views.
-4. Summary CSVs and GeoJSON are exported to `docs/static/resources/` for the dashboard.
-5. `notebooks/case_study.ipynb` queries the database directly and produces publication-quality Matplotlib charts.
-6. `notebooks/export_case_study.py` converts the case study notebook to HTML and injects metadata for publication as `docs/case_study.html`.
+**Quarterly data preparation**
 
-**To update the dashboard:**
+Inside Airbnb distributes quarterly snapshots as compressed `.csv.gz` files. Before building the database, extract the standard files into the appropriate quarter directory:
 
+- `calendar.csv.gz` → `calendar.csv`
+- `listings.csv.gz` → `listings_detailed.csv`
+- `reviews.csv.gz` → `reviews_detailed.csv`
+
+The extraction script is safe to run for an individual quarterly directory. It reports missing or failed files rather than silently treating an incomplete extraction as successful.
+
+**Pipeline workflow**
+
+The ETL is implemented as standalone Python scripts in `src/`:
+
+1. `extract_quarterly_files.py` decompresses the quarterly source files when needed.
+2. `build_database.py` loads and transforms the quarterly data, initializes the database tables and indexes, and refreshes the production tables from validated staging tables in a single transaction.
+3. `views_capital_crashpad.sql` defines the reusable analytical views. The database builder loads the schema and view definitions in dependency order.
+4. `export_dashboard.py` queries the database, applies the current price-anomaly rules, and exports the dashboard CSVs and neighborhood GeoJSON to `docs/static/resources/`.
+5. `run_pipeline.py` orchestrates the database build and dashboard export.
+
+The database refresh is designed to be all-or-nothing: data is loaded and validated in staging tables before the production tables are replaced. If the refresh fails, the transaction rolls back rather than leaving a partially refreshed database.
+
+The database retains original listing prices. `price_anomalies.py` controls the current review threshold, listing-specific corrections, and exclusions applied to dashboard exports. The generated anomaly report is saved under `data/cleaned_data/`. Historical anomaly decisions can be documented separately in `anomaly_log.py`.
+
+**Updating the dashboard**
+
+Run commands from the `src/` directory:
+
+```bash
+# Extract a new quarterly snapshot (replace the directory with the actual quarter)
+python extract_quarterly_files.py ../data/raw_data/2026_sep
+
+# Build/refresh the database and export dashboard data
+python run_pipeline.py
 ```
-Open: notebooks/etl_2026.ipynb
-Run all cells to update quarterly tables, regenerate views, and export CSVs.
+
+If the quarterly files have already been extracted and no new source data needs loading, the dashboard can be regenerated without rebuilding the database:
+
+```bash
+python export_dashboard.py
 ```
 
-The case study is static — its SQL queries are scoped to Q2 2023–Q3 2025 and will not update automatically. Dashboard-only updates are straightforward; a case study update requires adjusting those time bounds and re-exporting.
+Before each update, inspect the latest quarter's flagged prices and adjust the rules in `price_anomalies.py` as appropriate. Review the resulting anomaly report before treating the dashboard exports as final.
 
-**Tools:**
+**Case study publication**
 
-- **Data pipeline:** Python (Pandas, NumPy), PostgreSQL, SQLAlchemy, Jupyter Notebook
-- **Analysis:** Matplotlib (case study charts), Seaborn (exploratory analysis)
+The case study is static — its SQL queries are scoped to Q2 2023–Q3 2025 and will not update automatically. A case study update requires adjusting those time bounds, regenerating the charts, and re-exporting the notebook to HTML.
+
+**Tools**
+
+- **Data pipeline:** Python (Pandas, NumPy), PostgreSQL, SQLAlchemy
+- **Analysis:** Python, Matplotlib, Seaborn
 - **Dashboard:** JavaScript, Chart.js, Plotly (concentration curves), Leaflet (maps), HTML/CSS, Bootstrap, GitHub Pages
-- **Export:** nbconvert (case study HTML publication)
+- **Publication:** Jupyter Notebook, nbconvert
 
 **Legacy archive:** Flask and Django full-stack implementations, earlier exploratory notebooks, and a Tableau version are preserved in `/legacy`.
 
@@ -219,7 +287,9 @@ Airbnb platform policy context:
 
 ## License
 
-[Creative Commons Attribution 4.0 International License](http://creativecommons.org/licenses/by/4.0/)
+Original written content, documentation, and visualizations are licensed under [CC BY 4.0](LICENSE.md). Source code is licensed separately under the [MIT License](LICENSE-CODE).
+
+Third-party data and materials are subject to their respective licenses and terms of use.
 
 ## Acknowledgements
 
