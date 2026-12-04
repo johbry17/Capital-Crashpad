@@ -31,7 +31,7 @@ def review_price_anomalies(
         report = pd.DataFrame(
             columns=[
                 "quarter", "id", "price", "name", "host_name",
-                "neighbourhood", "url", "action", "corrected_price", "reason",
+                "neighbourhood", "url", "reason", "action", "corrected_price",
             ]
         )
         report_path.parent.mkdir(parents=True, exist_ok=True)
@@ -74,9 +74,9 @@ def review_price_anomalies(
                 "host_name": row.get("host_name"),
                 "neighbourhood": row.get("neighborhood"),
                 "url": row.get("listing_url"),
+                "reason": reason,
                 "action": action,
                 "corrected_price": corrected_price,
-                "reason": reason,
             }
         )
 
