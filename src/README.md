@@ -40,7 +40,7 @@ extract_quarterly_files.py
 | `build_database.py` | Loads and transforms quarterly source data, initializes database tables and indexes, validates staged data, and refreshes production tables transactionally. Loads the SQL views after the base schema. |
 | `export_dashboard.py` | Queries PostgreSQL, applies current price-anomaly handling, calculates dashboard metrics, and exports CSV and GeoJSON files. |
 | `price_anomalies.py` | Defines the active price threshold, listing-specific corrections, and exclusions. Generates a report of flagged listings during dashboard export. |
-| `anomaly_log.py` | Documents historical anomaly discoveries and decisions. It does not apply filtering rules or affect pipeline execution. |
+| `data_quality_log.py` | Documents historical data-quality issues and observations. |
 | `run_pipeline.py` | Runs `build_database.py`, followed by `export_dashboard.py`. |
 
 ## Updating the data
@@ -167,6 +167,5 @@ The SQL files are designed to be rerun without dropping existing production tabl
 
 - **Database refreshes are transactional.** Staged data is validated before production tables are replaced.
 - **Source prices are preserved.** Anomaly corrections and exclusions affect dashboard exports, not the underlying database observations.
-- **The anomaly log is historical documentation.** Active rules belong in `price_anomalies.py`.
 - **Dashboard exports are reproducible from the database.** If no new source data has been added, `export_dashboard.py` can be run independently.
 - **The case study is separate.** Its notebook and publication workflow are not part of this dashboard ETL pipeline.

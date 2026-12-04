@@ -193,7 +193,7 @@ The ETL is implemented as standalone Python scripts in `src/`:
 
 The database refresh is designed to be all-or-nothing: data is loaded and validated in staging tables before the production tables are replaced. If the refresh fails, the transaction rolls back rather than leaving a partially refreshed database.
 
-The database retains original listing prices. `price_anomalies.py` controls the current review threshold, listing-specific corrections, and exclusions applied to dashboard exports. The generated anomaly report is saved under `data/cleaned_data/`. Historical anomaly decisions can be documented separately in `anomaly_log.py`.
+The database retains original listing prices. `price_anomalies.py` defines the current review threshold and active price corrections, and applies exclusions to dashboard exports. It genereates an anomaly report in `data/cleaned_data/`. Historical data-quality issues are documented in `data_quality_log.py`.
 
 **Updating the dashboard**
 
