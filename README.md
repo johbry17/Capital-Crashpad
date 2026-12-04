@@ -8,7 +8,7 @@
 🔗 [Case Study](https://johbry17.github.io/Capital-Crashpad/case_study.html)
 <!-- 🔗 [Tableau Dashboard](https://public.tableau.com/app/profile/bryan.johns6699/viz/DC-Airbnb/DCAirbnbMobile)   -->
 
-> ℹ️ **Status:** The dashboard is updated as new quarterly data becomes available. The accompanying case study is intentionally frozen at 2025 Q3 to preserve a consistent before-and-after analysis of Airbnb's 2024 verification expansion. Legacy full-stack versions (Flask and Django) are archived in the `/legacy` folder.
+> ℹ️ **Status:** The dashboard is updated as new quarterly data becomes available. The accompanying case study is intentionally frozen at 2025 Q3 to preserve a consistent before-and-after analysis of Airbnb's 2024 verification expansion. Legacy full-stack versions (Flask and Django) are archived in the `/archive` folder.
 
 ## Table of Contents
 
@@ -226,7 +226,7 @@ The case study is static — its SQL queries are scoped to Q2 2023–Q3 2025 and
 - **Dashboard:** JavaScript, Chart.js, Plotly (concentration curves), Leaflet (maps), HTML/CSS, Bootstrap, GitHub Pages
 - **Publication:** Jupyter Notebook, nbconvert
 
-**Legacy archive:** Flask and Django full-stack implementations, earlier exploratory notebooks, and a Tableau version are preserved in `/legacy`.
+**Legacy archive:** Flask and Django full-stack implementations, earlier exploratory notebooks, and a Tableau version are preserved in `/archive`.
 
 ## Gallery
 
