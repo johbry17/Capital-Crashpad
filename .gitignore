@@ -1,10 +1,9 @@
-# hide config.py and large csv files over 100MB (git won't upload files over 100MB)
+# hide config.py and raw data files
 config.py
-data/cleaned_data/reviews_cleaned.csv
-data/cleaned_data/calendar_cleaned.csv
 raw_data/
-data/cleaned_data/
-data/tableau_data/
+data/cleaned_data/price_anomaly_report.csv
+
+.vscode/
 
 
 # Byte-compiled / optimized / DLL files
